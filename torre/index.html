@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre de control · EC-LRZ</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bk:#0a0a0b;--gd:#d6b262;--iv:#efe9dc;--sv:#9ea3ab;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bk);color:var(--iv);font:15px/1.55 Montserrat,system-ui,sans-serif;padding:28px 18px 60px;overflow-x:clip}
+.in{max-width:880px;margin:0 auto}
+h1{font:800 clamp(28px,7vw,42px)/1.05 Montserrat,sans-serif;margin:0}
+.sub{color:var(--sv);margin:6px 0 24px}
+.rh{font:800 20px Montserrat,sans-serif;color:var(--gd);margin:0 0 12px}
+.rp{background:#131315;border:1px solid #3a3020;border-radius:14px;padding:16px;margin-bottom:12px}
+.rp b{display:block;font:700 15px Montserrat,sans-serif;margin-bottom:8px}
+.rp b small{color:var(--sv);font-weight:500}
+.rp audio{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0 24px}
+.kpi{background:#131315;border:1px solid #26231e;border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 34px/1 Montserrat,sans-serif;color:var(--gd)}
+.kpi b.s{font-size:17px;line-height:1.3;color:var(--iv)}
+.kpi span{color:var(--sv);font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:10px;padding:13px 4px;border-top:1px solid #1f1d1a;align-items:center}
+.row .t{font-weight:600}
+.row small{display:block;color:var(--sv);font-size:12px}
+.tag{display:inline-block;font:600 11px Montserrat,sans-serif;padding:3px 8px;border-radius:999px;border:1px solid #4a3d22;color:var(--gd)}
+.tag.l{border-color:#33363b;color:var(--sv)}
+.pr{margin-top:6px;font-weight:600}.pr.p4{color:var(--gd)}.pr.p3{color:var(--iv)}
+.empty{padding:28px 0;color:var(--sv);text-align:center}
+.re{margin-top:18px;background:none;border:1px solid #4a3d22;color:var(--gd);font:600 13px Montserrat,sans-serif;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+.re:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .w{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="in">
+  <h1>Torre de control</h1>
+  <p class="sub">Registro de vuelo de EC-LRZ. Este dispositivo ya no cuenta como apertura de Alex.</p>
+  <div id="out"><p class="empty">Contactando con la torre…</p></div>
+</div>
+<script>
+{
+  const SB = "https://tnopcuodakvrbszlvixu.supabase.co", KEY = "sb_publishable_qAfybbuRqfNdWIdw6kf8vg_9Zd8oItH";
+  const out = document.getElementById("out");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (iso, tz) => new Intl.DateTimeFormat("es-BO", { timeZone: tz, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  const place = (tz) => !tz ? "Zona horaria desconocida" : tz === "Europe/Madrid" ? "España (hora de Madrid)" : tz === "America/La_Paz" ? "Bolivia" : tz.replace(/_/g, " ");
+  const how = (st) => {
+    switch (st || 0) {
+      case 0: return ["Solo abrió, no tocó el QR", 0];
+      case 1: return ["Tocó el QR, no llegó a despegar", 1];
+      case 2: return ["Despegó, no pasó del inicio", 2];
+      case 3: return ["Vio el plan de vuelo, no abrió el mensaje", 2];
+      case 4: return ["Abrió el mensaje, no le dio play", 2];
+      case 5: return ["Le dio play, escuchó menos de un cuarto", 3];
+      case 6: return ["Escuchó un cuarto del audio", 3];
+      case 7: return ["Escuchó la mitad del audio", 3];
+      case 8: return ["Escuchó tres cuartos del audio", 3];
+      case 9: return ["Escuchó el audio completo ✈", 4];
+      case 10: return ["Escuchó todo y llegó a la pantalla final ✈", 4];
+      default: return ["Respondió a la torre 🎙", 4];
+    }
+  };
+  async function load() {
+    let key = "";
+    try {
+      const h = location.hash.slice(1);
+      if (h) localStorage.setItem("eclrz_key", h);
+      key = localStorage.getItem("eclrz_key") || "";
+      localStorage.setItem("eclrz_torre", "1");
+    } catch (e) { key = location.hash.slice(1); }
+    if (!key) { out.innerHTML = '<p class="empty">Falta la llave de la torre en el enlace.</p>'; return; }
+    const r = await fetch(`${SB}/rest/v1/rpc/torre_data`, { method: "POST", headers: { apikey: KEY, "content-type": "application/json" }, body: JSON.stringify({ p_key: key }), cache: "no-store" });
+    if (!r.ok) { out.innerHTML = '<p class="empty">Llave incorrecta.</p>'; return; }
+    const data = await r.json();
+    const list = data.scans || [], reps = data.replies || [];
+    const qr = list.filter((s) => s.source === "qr").length;
+    const dev = new Set(list.map((s) => s.visitor).filter(Boolean)).size;
+    const first = list[list.length - 1], last = list[0];
+    const fin = list.filter((s) => (s.step || 0) >= 9).length;
+    const plays = list.reduce((m, s) => m + (s.plays || 0), 0);
+    const best = list.reduce((m, s) => Math.max(m, s.step || 0), 0);
+    const kpi = (v, l, s) => `<div class="kpi"><b${s ? ' class="s"' : ""}>${esc(v)}</b><span>${l}</span></div>`;
+    out.innerHTML =
+      `<h2 class="rh">Respuestas del piloto (${reps.length})</h2>` +
+      (reps.length ? reps.map((x) => `<div class="rp"><b>${esc(fmt(x.created_at, "Europe/Madrid"))} · España <small>(${esc(fmt(x.created_at, "America/La_Paz"))} Bolivia)</small></b>` +
+        `<audio controls preload="none" src="${SB}/storage/v1/object/public/replies/${encodeURI(x.path)}"></audio></div>`).join("") : '<p class="empty" style="text-align:left;padding:4px 0 8px">Aún no ha respondido.</p>') +
+      `<div class="kpis">${kpi(list.length, "aperturas en total")}${kpi(qr, "desde el QR de la caja")}${kpi(plays, "veces que le dio play al audio")}${kpi(fin, "veces que lo escuchó completo")}${kpi(dev, "dispositivos distintos")}` +
+      kpi(how(best)[0], "lo más lejos que llegó", 1) +
+      kpi(first ? fmt(first.created_at, "Europe/Madrid") : "Aún en tierra", "primer despegue (hora de España)", 1) +
+      kpi(last ? fmt(last.created_at, "Europe/Madrid") : "Sin vuelos", "último vuelo (hora de España)", 1) + `</div>` +
+      (list.length === 0 ? '<p class="empty">Todavía no la ha abierto. La avioneta sigue en el hangar.</p>' :
+        list.map((s) => `<div class="row"><div class="w"><span class="t">${esc(fmt(s.created_at, "Europe/Madrid"))}</span><small>${esc(fmt(s.created_at, "America/La_Paz"))} en Bolivia</small></div>` +
+          `<div>${esc(place(s.tz))}<small>${esc(s.device)}</small></div>` +
+          `<div><span class="tag${s.source === "qr" ? "" : " l"}">${s.source === "qr" ? "QR de la caja" : "Enlace"}</span>` +
+          `<small class="pr p${how(s.step)[1]}">${esc(how(s.step)[0])}${s.plays > 1 ? " · lo reprodujo " + s.plays + " veces" : ""}</small></div></div>`).join("")) +
+      '<button class="re" id="re" type="button">Actualizar</button>';
+    document.getElementById("re").addEventListener("click", load);
+  }
+  load();
+}
+</script>
+</body>
+</html>

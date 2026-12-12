@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan de vuelo EC-LRZ</title>
+<meta name="description" content="Escanea antes de despegar.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="Plan de vuelo EC-LRZ">
+<meta property="og:description" content="Escanea antes de despegar.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bk:#0a0a0b;--bk2:#121214;--gd:#d6b262;--gd2:#a8873f;--iv:#efe9dc;--sv:#9ea3ab;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bk);color:var(--iv);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.top{display:flex;justify-content:space-between;width:100%;max-width:620px;margin:0 auto;padding:20px 26px 0;font:600 14px Montserrat,sans-serif;color:var(--sv);letter-spacing:.12em}
+.top b{color:var(--gd)}
+.intro{z-index:5;background:var(--bk);transition:opacity .6s ease}
+.intro.off{opacity:0;pointer-events:none}
+.stage{position:relative;flex:1}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+.tap{padding:0 22px 44px;text-align:center;min-height:120px}
+.tap button{display:inline-flex;align-items:center;gap:12px;background:none;border:0;color:var(--iv);font:700 clamp(18px,5vw,22px) Montserrat,sans-serif;cursor:pointer;padding:12px 18px;min-height:48px;border-radius:999px}
+.tap button:focus-visible{outline:2px solid var(--gd);outline-offset:4px}
+.dot{position:relative;flex:none;width:14px;height:14px;border-radius:50%;background:var(--gd)}
+.dot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--gd);animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.6);opacity:0}}
+.tap small{display:block;margin-top:6px;color:var(--sv);font:500 15px Montserrat,sans-serif}
+.msg{transition:opacity .35s}.msg.fade{opacity:0}
+.story{z-index:4;opacity:0;pointer-events:none;transition:opacity .8s ease;background:var(--bk)}
+.story.on{opacity:1;pointer-events:auto}
+.bars{display:flex;gap:5px;width:100%;max-width:620px;margin:0 auto;padding:14px 26px 0}
+.bars i{flex:1;height:3px;border-radius:2px;background:#2b2924;overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--gd);transition:width .45s ease}
+.bars i.done b{width:100%}
+.slides{position:relative;flex:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:18px 26px 10px;max-width:620px;margin:0 auto;opacity:0;transform:translateX(30px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide.prev{transform:translateX(-30px)}
+.leg{font:700 14px Montserrat,sans-serif;letter-spacing:.14em;color:var(--gd);margin-bottom:20px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:620px;margin:0 auto;padding:8px 22px 28px}
+.nav button{background:var(--gd);border:2px solid var(--gd);color:#0a0a0b;font:700 16px Montserrat,sans-serif;border-radius:999px;padding:12px 24px;min-height:52px;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.nav button:active{transform:scale(.96)}
+.nav button.ghost{background:transparent;color:var(--iv);border-color:#6b5a36}
+.nav button:disabled{visibility:hidden}
+.nav button:focus-visible{outline:2px solid var(--iv);outline-offset:3px}
+/* boarding */
+.flap{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 6px}
+.flap span{display:inline-grid;place-items:center;width:clamp(30px,9vw,52px);height:clamp(44px,12.5vw,70px);background:linear-gradient(#1d1d20 50%,#151517 50%);border-radius:6px;font:800 clamp(24px,7vw,40px) "JetBrains Mono",monospace;color:var(--gd)}
+.flap span.sp{background:none;width:10px}
+.flap.sm span{width:clamp(18px,5.3vw,30px);height:clamp(28px,7.6vw,42px);font-size:clamp(15px,4.3vw,23px);color:var(--iv)}
+.ticket{position:relative;margin:22px 0 30px;padding-bottom:22px;border:1px solid #2c2820;border-radius:18px;background:var(--bk2)}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:18px 20px 16px;border-bottom:1px dashed #3a352c}
+.ap{font:800 clamp(28px,8vw,38px)/1 Montserrat,sans-serif}
+.ap small{display:block;font:500 13px Montserrat,sans-serif;color:var(--sv);margin-top:6px}
+.ap.r{text-align:right}
+.route svg{width:100%;height:40px;overflow:visible}
+.trail{stroke-dasharray:6 6;animation:dash 2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.fields div{padding:12px 20px}
+.fields dt{font:500 13px Montserrat,sans-serif;color:var(--sv)}
+.fields dd{margin:2px 0 0;font:700 16px/1.3 Montserrat,sans-serif}
+.fields dd.g{color:var(--gd)}
+.stamp{position:absolute;right:14px;bottom:-30px;transform:rotate(-12deg) scale(2.4);opacity:0;border:3px solid var(--gd);color:var(--gd);border-radius:10px;padding:6px 12px;font:800 14px/1.1 Montserrat,sans-serif;letter-spacing:.12em;text-align:center;background:rgba(10,10,11,.85)}
+.stamp small{display:block;font:700 11px Montserrat,sans-serif;letter-spacing:.1em}
+.slide.on .stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1) 2.2s forwards}
+@keyframes stamp{to{transform:rotate(-12deg) scale(1);opacity:.95}}
+/* cabin */
+.cabin{align-items:center;text-align:center}
+.cabin .leg{margin-bottom:10px}
+.subs{min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:14px;width:100%}
+.subs .now{font:700 clamp(21px,5.8vw,28px)/1.45 Montserrat,sans-serif;color:var(--iv);text-wrap:balance}
+.subs .nx{font:500 clamp(15px,4.2vw,18px)/1.5 Montserrat,sans-serif;color:#6f6a60;text-wrap:balance}
+.subs .now.pa{color:var(--gd)}
+.play{width:92px;height:92px;border-radius:50%;border:0;background:var(--gd);color:#0a0a0b;cursor:pointer;display:grid;place-items:center;margin:18px auto 0}
+.play:focus-visible{outline:2px solid var(--iv);outline-offset:4px}
+.play svg{width:34px;height:34px}
+.prog{width:100%;margin-top:22px}
+.track{position:relative;height:6px;border-radius:3px;background:#2b2924;cursor:pointer}
+.track b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--gd)}
+.times{display:flex;justify-content:space-between;margin-top:8px;font:600 13px Montserrat,sans-serif;color:var(--sv)}
+/* final */
+.slide.wish{justify-content:flex-start;padding-top:22px;overflow-y:auto}
+.wish h3{margin:0 0 12px;font:800 clamp(28px,8vw,40px)/1.08 Montserrat,sans-serif;color:var(--gd)}
+.wish p{margin:0;font:600 clamp(17px,4.6vw,20px)/1.55 Montserrat,sans-serif;text-wrap:pretty}
+.wish p.cn{margin-top:14px;font:500 clamp(15px,4.2vw,17px)/1.55 Montserrat,sans-serif;color:var(--sv);font-style:italic}
+.wish .sign{margin-top:18px;font:600 clamp(19px,5vw,22px) Montserrat,sans-serif}
+.wish .firma{margin:2px 0 0;font:700 clamp(19px,5vw,22px) Montserrat,sans-serif;color:var(--gd)}
+.wish.sent > p:not(.sign):not(.firma),.wish.busy > p:not(.sign):not(.firma){display:none}
+.rec{margin-top:20px}
+.rec button.main{display:inline-flex;align-items:center;gap:10px;background:var(--gd);border:2px solid var(--gd);color:#0a0a0b;font:700 17px Montserrat,sans-serif;border-radius:999px;padding:14px 26px;min-height:56px;cursor:pointer}
+.rec button.alt{flex:1;background:transparent;border:2px solid #6b5a36;color:var(--iv);font:700 14px Montserrat,sans-serif;border-radius:999px;padding:10px 12px;min-height:48px;cursor:pointer;white-space:nowrap}
+.rec button:focus-visible{outline:2px solid var(--iv);outline-offset:3px}
+.rec button:disabled{opacity:.6}
+.rec svg{width:22px;height:22px}
+.rec .hint{margin-top:8px;font:500 15px/1.5 Montserrat,sans-serif;color:var(--sv)}
+.rec .row{display:flex;gap:10px;margin-top:12px}
+.rec .live{display:flex;align-items:center;gap:12px;font:700 20px Montserrat,sans-serif}
+.rec .live i{width:12px;height:12px;border-radius:50%;background:#e5484d;animation:blink2 1s steps(2) infinite}
+@keyframes blink2{50%{opacity:.3}}
+.rec .done h4{margin:0 0 8px;font:800 clamp(26px,7vw,34px)/1.1 Montserrat,sans-serif;color:var(--gd)}
+.rec .done p{font:500 17px/1.55 Montserrat,sans-serif;margin:0}
+.rec .done p.sm{margin-top:10px;color:var(--sv);font-size:15px}
+.rec .err{color:#e8a5a5;font:500 15px/1.5 Montserrat,sans-serif;margin-top:12px}
+</style>
+</head>
+<body>
+<section class="scr intro" id="intro">
+  <div class="top"><span>PLAN DE VUELO</span><b>EC-LRZ</b></div>
+  <div class="stage"><canvas id="sky" aria-label="Código QR que se convierte en la avioneta EC-LRZ"></canvas></div>
+  <div class="tap">
+    <button type="button" id="go"><span class="dot" aria-hidden="true"></span><span class="msg" id="msg">Toca el QR</span></button>
+    <small id="sub">Tu avioneta está esperando en pista</small>
+  </div>
+</section>
+
+<section class="scr story" id="story">
+  <div class="bars" id="bars"></div>
+  <div class="top"><span>PLAN DE VUELO</span><b>EC-LRZ</b></div>
+  <div class="slides" id="slides">
+    <article class="slide">
+      <div class="leg">SALIDA · EMBARCANDO</div>
+      <div class="flap" data-flap="EC-LRZ"></div>
+      <div class="flap sm" data-flap="DIRTY THIRTY"></div>
+      <div class="ticket">
+        <div class="route">
+          <div class="ap">ES<small>Base</small></div>
+          <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="trail" d="M4 36 Q100 -14 196 36" fill="none" stroke="#a8873f" stroke-width="1.6" vector-effect="non-scaling-stroke"/><circle cx="100" cy="11" r="5" fill="#d6b262"/></svg>
+          <div class="ap r">BO<small>Siempre de vuelta</small></div>
+        </div>
+        <dl class="fields">
+          <div><dt>Piloto al mando</dt><dd>Alex Lorenz Godoy</dd></div>
+          <div><dt>Indicativo</dt><dd class="g">22 · Lorenz</dd></div>
+          <div><dt>Aeronave</dt><dd>Cessna 208B Grand Caravan</dd></div>
+          <div><dt>Ruta</dt><dd>Sin fronteras ni océanos</dd></div>
+        </dl>
+        <div class="stamp">AUTORIZADO<small>PARA DESPEGAR</small></div>
+      </div>
+    </article>
+
+    <article class="slide cabin">
+      <div class="leg">MENSAJE DE LA CABINA</div>
+      <div class="subs" aria-live="polite">
+        <div class="now" id="now">Su capitana tiene un mensaje para usted.</div>
+        <div class="nx" id="nx">Sube el volumen y dale play.</div>
+      </div>
+      <button class="play" id="play" type="button" aria-label="Reproducir mensaje">
+        <svg viewBox="0 0 24 24" id="ico" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      </button>
+      <div class="prog">
+        <div class="track" id="track"><b id="bar"></b></div>
+        <div class="times"><span id="cur">0:00</span><span id="dur">2:51</span></div>
+      </div>
+      <audio id="aud" src="mensaje.mp3" preload="metadata"></audio>
+    </article>
+
+    <article class="slide wish"><div class="leg">ANTES DEL DESPEGUE</div>
+      <h3>Manifestémoslo otra vez</h3>
+      <p>La última vez que lo manifestamos, te volviste piloto.</p>
+      <p style="margin-top:10px">Si quieres que esta miniatura también se cumpla, díselo a la torre. <strong style="color:var(--gd)">Lo que se dice con fe, despega.</strong></p>
+      <p class="cn">Sin pena: mientras más de corazón lo desees, más cerca está de cumplirse. Y lo que se dice aquí se queda en la caja negra, entre tú y la torre. 😉</p>
+      <div class="rec">
+        <div id="r0">
+          <button class="main" id="rStart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>Manifestar con la torre</button>
+          <div class="hint">Métete en el juego y empieza con <strong>“Torre, aquí EC-LRZ…”</strong></div>
+        </div>
+        <div id="r1" hidden>
+          <div class="live"><i aria-hidden="true"></i>Grabando… <span id="rTime">0:00</span></div>
+          <div class="row"><button class="main" id="rStop" type="button">■ Terminar</button></div>
+        </div>
+        <div id="r2" hidden>
+          <div class="live" style="font-size:18px">¿Así queda tu mensaje?</div>
+          <div class="row">
+            <button class="alt" id="rPlay" type="button">▶ Escucharlo</button>
+            <button class="alt" id="rAgain" type="button">↺ Grabar de nuevo</button>
+          </div>
+          <div class="row"><button class="main" id="rSend" type="button">Enviar a la torre ✈</button></div>
+          <audio id="rAud" preload="auto"></audio>
+        </div>
+        <div id="r3" class="done" hidden>
+          <h4>Manifestado ✈</h4>
+          <p>La torre lo escuchó. Ahora sí: esta avioneta tiene permiso para volverse realidad.</p>
+          <p class="sm">Y ya sabes: también hay que currárselo duro. 😉</p>
+        </div>
+        <div class="err" id="rErr" hidden></div>
+      </div>
+      <p class="sign">Buen vuelo,</p>
+      <p class="firma">Vakota</p>
+    </article>
+  </div>
+  <div class="nav">
+    <button type="button" class="ghost" id="prev">← Atrás</button>
+    <button type="button" id="next">Siguiente →</button>
+  </div>
+</section>
+
+<script src="qr.js"></script>
+<script src="cues.js"></script>
+<script src="plane.js"></script>
+<script>
+{
+  const SB = "https://tnopcuodakvrbszlvixu.supabase.co", KEY = "sb_publishable_qAfybbuRqfNdWIdw6kf8vg_9Zd8oItH";
+  const NOTIFY = "https://formsubmit.co/ajax/agemiom@hippoon.com";
+  const TORRE_URL = "https://agemiom.github.io/plan-de-vuelo/torre/";
+  const H = { apikey: KEY, "content-type": "application/json" };
+  const rpc = (fn, body) => fetch(`${SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify(body), keepalive: true });
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const intro = $("intro"), story = $("story"), msg = $("msg"), sub = $("sub");
+  const slides = [...document.querySelectorAll(".slide")];
+  const CABIN = 1, LAST = slides.length - 1;
+  $("bars").innerHTML = slides.map(() => "<i><b></b></i>").join("");
+  const bars = [...$("bars").children];
+  let stage = "qr", cur = 0;
+
+  // progress: 1 QR, 2 despegó, 3 embarque, 4 abrió el mensaje, 5 play, 6/7/8 = 25/50/75 %, 9 audio completo, 10 pantalla final tras escucharlo, 11 respondió
+  let scanId = null, maxStep = 0, plays = 0, audioDone = false;
+  function sendStep() { if (scanId) rpc("set_progress", { p_id: scanId, p_step: maxStep, p_plays: plays }).catch(() => {}); }
+  function reach(n) { if (n > maxStep) { maxStep = n; sendStep(); } }
+
+  const say = (a, b) => { msg.classList.add("fade"); setTimeout(() => { msg.textContent = a; sub.textContent = b; msg.classList.remove("fade"); }, 300); };
+
+  const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  function flap(el, delay) {
+    const txt = el.dataset.flap;
+    el.innerHTML = [...txt].map((c) => `<span class="${c === " " ? "sp" : ""}"></span>`).join("");
+    [...el.children].forEach((cell, i) => {
+      if (txt[i] === " ") return;
+      let n = 0; const total = reduced ? 0 : 10 + i * 3;
+      setTimeout(() => {
+        const iv = setInterval(() => {
+          if (n++ >= total) { cell.textContent = txt[i]; clearInterval(iv); return; }
+          cell.textContent = CH[(Math.random() * CH.length) | 0];
+        }, 45);
+      }, delay);
+    });
+  }
+
+  // captain audio + subtitles
+  const aud = $("aud"), now = $("now"), nx = $("nx"), play = $("play"), ico = $("ico");
+  const CUES = window.CUES;
+  const mm = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const PLAY = '<path d="M8 5v14l11-7z" fill="currentColor"/>', PAUSE = '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>';
+  let lastCue = -2;
+  function renderCue(t) {
+    let i = -1;
+    for (let k = 0; k < CUES.length; k++) if (t >= CUES[k][0] - 0.15) i = k;
+    if (i === lastCue) return;
+    lastCue = i;
+    if (i < 0) { now.textContent = "Ding-dong…"; now.classList.add("pa"); nx.textContent = CUES[0][2]; return; }
+    now.textContent = CUES[i][2];
+    now.classList.toggle("pa", CUES[i][0] < 39);
+    nx.textContent = CUES[i + 1] ? CUES[i + 1][2] : "";
+  }
+  play.addEventListener("click", () => { if (aud.paused) aud.play().catch(() => {}); else aud.pause(); });
+  aud.addEventListener("play", () => {
+    ico.innerHTML = PAUSE; play.setAttribute("aria-label", "Pausar mensaje");
+    if (aud.currentTime < 1) { plays++; sendStep(); }
+    reach(5);
+  });
+  aud.addEventListener("pause", () => { ico.innerHTML = PLAY; play.setAttribute("aria-label", "Reproducir mensaje"); });
+  aud.addEventListener("loadedmetadata", () => { $("dur").textContent = mm(aud.duration); });
+  aud.addEventListener("timeupdate", () => {
+    const d = aud.duration || 171, p = aud.currentTime / d;
+    $("bar").style.width = (p * 100).toFixed(2) + "%";
+    $("cur").textContent = mm(aud.currentTime);
+    renderCue(aud.currentTime);
+    if (p >= 0.25) reach(6); if (p >= 0.5) reach(7); if (p >= 0.75) reach(8);
+  });
+  aud.addEventListener("ended", () => {
+    audioDone = true; reach(9);
+    ico.innerHTML = PLAY;
+    setTimeout(() => { if (cur === CABIN) show(LAST); }, 1600);
+  });
+  $("track").addEventListener("click", (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (aud.duration) aud.currentTime = ((e.clientX - r.left) / r.width) * aud.duration;
+  });
+
+  // pilot reply recorder
+  const showR = (n) => { ["r0", "r1", "r2", "r3"].forEach((k, i) => ($(k).hidden = i !== n)); slides[LAST].classList.toggle("busy", n === 1 || n === 2); };
+  let rec = null, chunks = [], blob = null, mime = "", tick = null, t0 = 0, recSecs = 0;
+  const pickMime = () => ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  function rErr(m) { $("rErr").textContent = m; $("rErr").hidden = !m; }
+  async function startRec() {
+    rErr("");
+    if (!navigator.mediaDevices || !window.MediaRecorder) { rErr("Este navegador no permite grabar. Prueba abriéndolo en Safari o Chrome."); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { rErr("No pudimos usar el micrófono. Revisa el permiso del navegador y vuelve a intentarlo."); return; }
+    if (!aud.paused) aud.pause();
+    mime = pickMime(); chunks = [];
+    rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      clearInterval(tick);
+      recSecs = Math.round((Date.now() - t0) / 1000);
+      blob = new Blob(chunks, { type: (rec.mimeType || mime || "audio/webm").split(";")[0] });
+      $("rAud").src = URL.createObjectURL(blob);
+      showR(2);
+    };
+    rec.start(1000); t0 = Date.now(); $("rTime").textContent = "0:00"; showR(1);
+    tick = setInterval(() => { const s = (Date.now() - t0) / 1000; $("rTime").textContent = mm(s); if (s >= 180) rec.stop(); }, 250);
+  }
+  $("rStart").addEventListener("click", startRec);
+  $("rStop").addEventListener("click", () => { if (rec && rec.state !== "inactive") rec.stop(); });
+  $("rAgain").addEventListener("click", () => { $("rAud").pause(); startRec(); });
+  $("rPlay").addEventListener("click", () => { const a = $("rAud"); a.currentTime = 0; a.play().catch(() => {}); });
+  $("rSend").addEventListener("click", async () => {
+    if (!blob) return;
+    const btn = $("rSend"); btn.disabled = true; btn.textContent = "Enviando…"; rErr("");
+    try {
+      const type = blob.type || "audio/webm";
+      const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+      const path = `r/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.${ext}`;
+      const up = await fetch(`${SB}/storage/v1/object/replies/${path}`, { method: "POST", headers: { apikey: KEY, "content-type": type, "x-upsert": "false" }, body: blob });
+      if (!up.ok) throw new Error("upload");
+      const ok = await rpc("add_reply", { p_scan: scanId, p_path: path, p_mime: type, p_duration: recSecs });
+      if (!ok.ok) throw new Error("save");
+      $("rAud").pause(); showR(3); slides[LAST].classList.add("sent"); reach(11);
+      fetch(NOTIFY, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ _subject: "✈ EC-LRZ respondió a la torre", mensaje: `Alex te dejó un audio de ${recSecs} segundos en la tarjeta.`, escuchalo_en: TORRE_URL, _template: "table" }) }).catch(() => {});
+    } catch (e) {
+      rErr("No se pudo enviar. Revisa tu conexión y vuelve a tocar Enviar.");
+    }
+    btn.disabled = false; btn.textContent = "Enviar a la torre ✈";
+  });
+
+  function show(i) {
+    cur = Math.max(0, Math.min(LAST, i));
+    slides.forEach((s, k) => { s.classList.toggle("on", k === cur); s.classList.toggle("prev", k < cur); });
+    bars.forEach((b, k) => b.classList.toggle("done", k <= cur));
+    $("prev").disabled = cur === 0;
+    $("next").textContent = cur === LAST ? "Ver de nuevo ✈" : cur === CABIN && !audioDone ? "Saltar →" : "Siguiente →";
+    if (cur !== CABIN && !aud.paused) aud.pause();
+    if (cur !== LAST) { try { $("rAud").pause(); } catch (e) {} }
+    if (cur === 0) { reach(3); slides[0].querySelectorAll("[data-flap]").forEach((el, k) => flap(el, 300 + k * 450)); }
+    if (cur === CABIN) reach(4);
+    if (cur === LAST && audioDone) reach(10);
+  }
+  function next() { if (cur === LAST) restart(); else show(cur + 1); }
+  function prev() { show(cur - 1); }
+  function openStory() { reach(2); story.classList.add("on"); intro.classList.add("off"); stage = "story"; show(0); }
+
+  function tapIntro() {
+    if (stage === "qr") {
+      stage = "plane"; reach(1);
+      plane.toggle();
+      say("Despegando…", "Abróchate el cinturón");
+      setTimeout(() => { stage = "takeoff"; plane.takeoff(); }, reduced ? 200 : 3200);
+      setTimeout(openStory, reduced ? 500 : 4700);
+    } else if (stage === "plane") {
+      stage = "takeoff"; plane.takeoff(); setTimeout(openStory, reduced ? 300 : 1400);
+    }
+  }
+  function restart() {
+    if (!aud.paused) aud.pause();
+    story.classList.remove("on"); intro.classList.remove("off");
+    plane.reset(); stage = "plane";
+    say("Toca la avioneta para despegar", "Otra vuelta al plan de vuelo");
+  }
+
+  const plane = AP.startPlane($("sky"), window.QR_ROWS, { reduced, manual: true, onTap: tapIntro });
+  $("go").addEventListener("click", tapIntro);
+  $("next").addEventListener("click", next);
+  $("prev").addEventListener("click", prev);
+  addEventListener("keydown", (e) => { if (stage !== "story") return; if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev(); });
+  let sx = null;
+  $("slides").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  $("slides").addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) (dx < 0 ? next : prev)(); }, { passive: true });
+
+  // log this opening (devices that opened the torre are excluded)
+  const device = (ua) => /iPhone/i.test(ua) ? "iPhone" : /iPad/i.test(ua) ? "iPad" : /Android/i.test(ua) ? (/Mobile/i.test(ua) ? "Android (móvil)" : "Android (tablet)") : /Macintosh|Mac OS X/i.test(ua) ? "Mac" : /Windows/i.test(ua) ? "Windows" : /Linux/i.test(ua) ? "Linux" : "Otro";
+  try {
+    const skip = localStorage.getItem("eclrz_torre") === "1" || sessionStorage.getItem("eclrz_logged") === "1" || /bot|crawl|spider|preview|headless/i.test(navigator.userAgent);
+    if (!skip) {
+      sessionStorage.setItem("eclrz_logged", "1");
+      let vid = localStorage.getItem("eclrz_vid");
+      if (!vid) { vid = crypto.randomUUID(); localStorage.setItem("eclrz_vid", vid); }
+      const source = new URLSearchParams(location.search).get("v") === "qr" ? "qr" : "enlace";
+      rpc("log_scan", { p_source: source, p_device: device(navigator.userAgent), p_visitor: vid, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone })
+        .then((r) => r.json()).then((id) => { if (typeof id === "string") { scanId = id; if (maxStep > 0) sendStep(); } }).catch(() => {});
+    }
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
