@@ -222,8 +222,8 @@ html,body{margin:0;height:100%;background:var(--bk);color:var(--iv);font:16px/1.
   let stage = "qr", cur = 0;
 
   // progress: 1 QR, 2 despegó, 3 embarque, 4 abrió el mensaje, 5 play, 6/7/8 = 25/50/75 %, 9 audio completo, 10 pantalla final tras escucharlo, 11 respondió
-  let scanId = null, maxStep = 0, plays = 0, audioDone = false;
-  function sendStep() { if (scanId) rpc("set_progress", { p_id: scanId, p_step: maxStep, p_plays: plays }).catch(() => {}); }
+  let scanId = null, maxStep = 0, plays = 0, audioDone = false, secs = 0;
+  function sendStep() { if (scanId) rpc("track", { p_id: scanId, p_step: maxStep, p_plays: plays, p_secs: secs }).catch(() => {}); }
   function reach(n) { if (n > maxStep) { maxStep = n; sendStep(); } }
 
   const say = (a, b) => { msg.classList.add("fade"); setTimeout(() => { msg.textContent = a; sub.textContent = b; msg.classList.remove("fade"); }, 300); };
@@ -378,19 +378,38 @@ html,body{margin:0;height:100%;background:var(--bk);color:var(--iv);font:16px/1.
   $("slides").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
   $("slides").addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) (dx < 0 ? next : prev)(); }, { passive: true });
 
-  // log this opening (devices that opened the torre are excluded)
+  // log openings: a new visit on first load, or when he comes back after 30 min away.
+  // Devices that opened the torre are excluded. Time on the card is counted while it is visible.
   const device = (ua) => /iPhone/i.test(ua) ? "iPhone" : /iPad/i.test(ua) ? "iPad" : /Android/i.test(ua) ? (/Mobile/i.test(ua) ? "Android (móvil)" : "Android (tablet)") : /Macintosh|Mac OS X/i.test(ua) ? "Mac" : /Windows/i.test(ua) ? "Windows" : /Linux/i.test(ua) ? "Linux" : "Otro";
-  try {
-    const skip = localStorage.getItem("eclrz_torre") === "1" || sessionStorage.getItem("eclrz_logged") === "1" || /bot|crawl|spider|preview|headless/i.test(navigator.userAgent);
-    if (!skip) {
-      sessionStorage.setItem("eclrz_logged", "1");
-      let vid = localStorage.getItem("eclrz_vid");
-      if (!vid) { vid = crypto.randomUUID(); localStorage.setItem("eclrz_vid", vid); }
-      const source = new URLSearchParams(location.search).get("v") === "qr" ? "qr" : "enlace";
-      rpc("log_scan", { p_source: source, p_device: device(navigator.userAgent), p_visitor: vid, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone })
-        .then((r) => r.json()).then((id) => { if (typeof id === "string") { scanId = id; if (maxStep > 0) sendStep(); } }).catch(() => {});
-    }
-  } catch (e) {}
+  const GAP = 30 * 60 * 1000;
+  const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  let tracking = false;
+  try { tracking = localStorage.getItem("eclrz_torre") !== "1" && !/bot|crawl|spider|preview|headless/i.test(navigator.userAgent); } catch (e) { tracking = true; }
+  function newVisit() {
+    scanId = null; maxStep = 0; plays = 0; secs = 0;
+    let vid = null;
+    try { vid = localStorage.getItem("eclrz_vid"); if (!vid) { vid = crypto.randomUUID(); localStorage.setItem("eclrz_vid", vid); } } catch (e) {}
+    const source = new URLSearchParams(location.search).get("v") === "qr" ? "qr" : "enlace";
+    rpc("log_scan", { p_source: source, p_device: device(navigator.userAgent), p_visitor: vid, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone })
+      .then((r) => r.json()).then((id) => { if (typeof id === "string") { scanId = id; ss.set("eclrz_sid", id); if (maxStep > 0) sendStep(); } }).catch(() => {});
+  }
+  function touch() { ss.set("eclrz_seen", String(Date.now())); }
+  if (tracking) {
+    const last = +ss.get("eclrz_seen") || 0, sid = ss.get("eclrz_sid");
+    if (sid && Date.now() - last < GAP) { scanId = sid; secs = +ss.get("eclrz_secs") || 0; }
+    else newVisit();
+    touch();
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = Date.now(); touch(); sendStep(); }
+      else if (hiddenAt && Date.now() - hiddenAt >= GAP) newVisit();
+    });
+    setInterval(() => {
+      if (document.hidden) return;
+      secs += 15; ss.set("eclrz_secs", String(secs)); touch();
+      sendStep();
+    }, 15000);
+  }
 }
 </script>
 </body>

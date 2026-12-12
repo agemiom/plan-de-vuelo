@@ -84,18 +84,20 @@ h1{font:800 clamp(28px,7vw,42px)/1.05 Montserrat,sans-serif;margin:0}
     const fin = list.filter((s) => (s.step || 0) >= 9).length;
     const plays = list.reduce((m, s) => m + (s.plays || 0), 0);
     const best = list.reduce((m, s) => Math.max(m, s.step || 0), 0);
+    const tsecs = list.reduce((m, s) => m + (s.secs || 0), 0);
+    const dur = (x) => !x ? "menos de 15 s" : x < 60 ? x + " s" : Math.round(x / 60) + " min";
     const kpi = (v, l, s) => `<div class="kpi"><b${s ? ' class="s"' : ""}>${esc(v)}</b><span>${l}</span></div>`;
     out.innerHTML =
       `<h2 class="rh">Respuestas del piloto (${reps.length})</h2>` +
       (reps.length ? reps.map((x) => `<div class="rp"><b>${esc(fmt(x.created_at, "Europe/Madrid"))} · España <small>(${esc(fmt(x.created_at, "America/La_Paz"))} Bolivia)</small></b>` +
         `<audio controls preload="none" src="${SB}/storage/v1/object/public/replies/${encodeURI(x.path)}"></audio></div>`).join("") : '<p class="empty" style="text-align:left;padding:4px 0 8px">Aún no ha respondido.</p>') +
-      `<div class="kpis">${kpi(list.length, "aperturas en total")}${kpi(qr, "desde el QR de la caja")}${kpi(plays, "veces que le dio play al audio")}${kpi(fin, "veces que lo escuchó completo")}${kpi(dev, "dispositivos distintos")}` +
+      `<div class="kpis">${kpi(list.length, "aperturas en total")}${kpi(qr, "desde el QR de la caja")}${kpi(plays, "veces que le dio play al audio")}${kpi(fin, "veces que lo escuchó completo")}${kpi(dev, "dispositivos distintos")}${kpi(dur(tsecs), "tiempo total en la tarjeta", 1)}` +
       kpi(how(best)[0], "lo más lejos que llegó", 1) +
       kpi(first ? fmt(first.created_at, "Europe/Madrid") : "Aún en tierra", "primer despegue (hora de España)", 1) +
       kpi(last ? fmt(last.created_at, "Europe/Madrid") : "Sin vuelos", "último vuelo (hora de España)", 1) + `</div>` +
       (list.length === 0 ? '<p class="empty">Todavía no la ha abierto. La avioneta sigue en el hangar.</p>' :
         list.map((s) => `<div class="row"><div class="w"><span class="t">${esc(fmt(s.created_at, "Europe/Madrid"))}</span><small>${esc(fmt(s.created_at, "America/La_Paz"))} en Bolivia</small></div>` +
-          `<div>${esc(place(s.tz))}<small>${esc(s.device)}</small></div>` +
+          `<div>${esc(place(s.tz))}<small>${esc(s.device)} · estuvo ${esc(dur(s.secs))}</small></div>` +
           `<div><span class="tag${s.source === "qr" ? "" : " l"}">${s.source === "qr" ? "QR de la caja" : "Enlace"}</span>` +
           `<small class="pr p${how(s.step)[1]}">${esc(how(s.step)[0])}${s.plays > 1 ? " · lo reprodujo " + s.plays + " veces" : ""}</small></div></div>`).join("")) +
       '<button class="re" id="re" type="button">Actualizar</button>';
